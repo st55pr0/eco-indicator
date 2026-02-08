@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Калькулятор</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #f1f5f9;
+            text-align: center;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* Фон с частицами */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 80% 60%, rgba(167, 139, 250, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.08) 0%, transparent 25%);
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .calculator {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            padding: 32px;
+            border-radius: 24px;
+            margin: 20px 0;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            text-align: center;
+            background: linear-gradient(135deg, #6366f1, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 24px;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            padding: 14px;
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .checkbox-container:hover {
+            background: rgba(30, 41, 59, 0.6);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .checkbox-container input {
+            margin-right: 12px;
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #6366f1;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+        
+        .checkbox-container input:hover {
+            transform: scale(1.1);
+        }
+        
+        .checkbox-container label {
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+        
+        .input-group {
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #e2e8f0;
+            font-size: 15px;
+        }
+        
+        input {
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.5);
+            color: #f1f5f9;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus {
+            background: rgba(15, 23, 42, 0.7);
+            border-color: rgba(99, 102, 241, 0.5);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        input::placeholder {
+            color: #64748b;
+        }
+        
+        .result {
+            margin-top: 24px;
+            padding: 20px;
+            background: rgba(30, 41, 59, 0.4);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            font-size: 17px;
+            min-height: 2.5em;
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            line-height: 1.6;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .result.show {
+            background: rgba(30, 41, 59, 0.7);
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .controls {
+            margin: 24px 0 0 0;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        
+        button {
+            flex: 1;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 4px 15px rgba(99, 102, 241, 0.3),
+                0 0 0 1px rgba(99, 102, 241, 0.1);
+            position: relative;
+            overflow: hidden;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 8px 25px rgba(99, 102, 241, 0.4),
+                0 0 0 1px rgba(99, 102, 241, 0.2);
+        }
+        
+        button:hover::before {
+            left: 100%;
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        #reset {
+            background: rgba(100, 116, 139, 0.2);
+            color: #94a3b8;
+            box-shadow: none;
+        }
+        
+        #reset:hover {
+            background: rgba(100, 116, 139, 0.3);
+            color: #cbd5e1;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .vat-badge {
+            display: inline-block;
+            background: rgba(167, 139, 250, 0.2);
+            color: #a78bfa;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-left: 8px;
+        }
+        
+        /* Анимация для элементов */
+        .calculator {
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Мобильная адаптация */
+        @media (max-width: 500px) {
+            .calculator {
+                padding: 24px 20px;
+            }
+            
+            h1 {
+                font-size: 28px;
+            }
+            
+            input {
+                padding: 14px;
+                font-size: 15px;
+            }
+            
+            button {
+                padding: 14px;
+                font-size: 15px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .checkbox-container {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="calculator">
+            <h1>🧮 Калькулятор</h1>
+            <p class="subtitle">Расчёт рентабельности, маржинального дохода и товарооборота</p>
+            
+            <div class="checkbox-container">
+                <input type="checkbox" id="includeVAT" checked>
+                <label for="includeVAT">Считать с НДС 22% <span class="vat-badge">22%</span></label>
+            </div>
+            
+            <div class="input-group">
+                <label for="rentab">Рентабельность (P):</label>
+                <input type="number" id="rentab" placeholder="Введите значение в процентах">
+            </div>
+            
+            <div class="input-group">
+                <label for="marja">Маржинальный доход (M):</label>
+                <input type="number" id="marja" placeholder="Введите значение в рублях">
+            </div>
+            
+            <div class="input-group">
+                <label for="tovar">Товарооборот (TO):</label>
+                <input type="number" id="tovar" placeholder="Введите значение в рублях">
+            </div>
+            
+            <div class="result" id="result">
+                Введите два параметра для расчета третьего
+            </div>
+            
+            <div class="controls">
+                <button id="calculate">Рассчитать</button>
+                <button id="reset">Очистить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const rentabInput = document.getElementById('rentab');
+            const marjaInput = document.getElementById('marja');
+            const tovarInput = document.getElementById('tovar');
+            const resultDiv = document.getElementById('result');
+            const calculateButton = document.getElementById('calculate');
+            const resetButton = document.getElementById('reset');
+            const includeVATCheckbox = document.getElementById('includeVAT');
+            
+            // Функция для расчета недостающего параметра
+            function calculate() {
+                // Получаем значения
+                const rentab = parseFloat(rentabInput.value) || 0;
+                const marja = parseFloat(marjaInput.value) || 0;
+                const tovar = parseFloat(tovarInput.value) || 0;
+                const includeVAT = includeVATCheckbox.checked;
+                
+                // Считаем, сколько полей заполнено
+                const filledCount = [rentab, marja, tovar].filter(val => val !== 0).length;
+                
+                if (filledCount !== 2) {
+                    resultDiv.innerHTML = "Введите два параметра для расчета третьего";
+                    resultDiv.classList.remove('show');
+                    return;
+                }
+                
+                let result = "";
+                const multiplier = includeVAT ? 122 : 100; // 122 вместо 120 для НДС 22%
+                
+                // Если известны рентабельность и маржа
+                if (rentab !== 0 && marja !== 0 && tovar === 0) {
+                    const calculatedTovar = (marja * multiplier) / rentab;
+                    result = `Товарооборот (TO) = ${calculatedTovar.toFixed(2)} руб.`;
+                }
+                // Если известны рентабельность и товарооборот
+                else if (rentab !== 0 && tovar !== 0 && marja === 0) {
+                    const calculatedMarja = (rentab * tovar) / multiplier;
+                    result = `Маржинальный доход (M) = ${calculatedMarja.toFixed(2)} руб.`;
+                }
+                // Если известны маржа и товарооборот
+                else if (marja !== 0 && tovar !== 0 && rentab === 0) {
+                    const calculatedRentab = (marja / tovar) * multiplier;
+                    result = `Рентабельность (P) = ${calculatedRentab.toFixed(2)} %`;
+                }
+                else {
+                    resultDiv.innerHTML = "Ошибка: введите два параметра";
+                    resultDiv.classList.remove('show');
+                    return;
+                }
+                
+                resultDiv.innerHTML = result;
+                resultDiv.classList.add('show');
+            }
+            
+            // Очистка всех полей
+            function reset() {
+                rentabInput.value = '';
+                marjaInput.value = '';
+                tovarInput.value = '';
+                includeVATCheckbox.checked = true;
+                resultDiv.innerHTML = "Введите два параметра для расчета третьего";
+                resultDiv.classList.remove('show');
+            }
+            
+            // События
+            calculateButton.addEventListener('click', calculate);
+            resetButton.addEventListener('click', reset);
+            
+            // Добавляем обработчики для input событий
+            [rentabInput, marjaInput, tovarInput].forEach(input => {
+                input.addEventListener('input', () => {
+                    // Проверяем, если введены все три значения, выводим сообщение
+                    const values = [rentabInput.value, marjaInput.value, tovarInput.value];
+                    const filledValues = values.filter(val => val !== '').length;
+                    
+                    if (filledValues === 3) {
+                        resultDiv.innerHTML = "Введите только два параметра для расчета третьего";
+                        resultDiv.classList.remove('show');
+                    }
+                });
+            });
+            
+            // Обработчик для чекбокса
+            includeVATCheckbox.addEventListener('change', calculate);
+        });
+    </script>
+</body>
+</html>
